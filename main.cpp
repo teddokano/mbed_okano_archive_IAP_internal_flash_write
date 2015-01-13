@@ -41,6 +41,7 @@
  *        revision 2.1  26-Nov-2012   EEPROM access code imported from Suga koubou san's (http://mbed.org/users/okini3939/) library
  *                                            http://mbed.org/users/okini3939/code/M0_EEPROM_test/
  *        revision 3.0  09-Jan-2014   LPC812 and LPC824 support added
+ *        revision 3.1  13-Jan-2014   LPC1114 support added
  */
 
 #include    "mbed.h"
@@ -50,7 +51,7 @@
 
 #if defined(TARGET_LPC1768)
 #define     TARGET_SECTOR    29     //  use sector 29 as target sector if it is on LPC1768
-#elif defined(TARGET_LPC11U24)
+#elif defined(TARGET_LPC11U24) || defined(TARGET_LPC1114)
 #define     TARGET_SECTOR    7      //  use sector  7 as target sector if it is on LPC11U24
 #define     TARGET_EEPROM_ADDRESS   64
 #define     TARGET_EEPROM_ADDRESS   64
