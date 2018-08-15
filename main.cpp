@@ -44,6 +44,7 @@
  *        revision 3.1  13-Jan-2015   LPC1114 support added
  *        revision 3.1.1 16-Jan-2015  Target MCU name changed for better compatibility across the platforms
  *        revision 3.1.2 10-Mar-2015  merged with pull requests. reinvoke_isp() added and modified read_serial() to return a pointer.
+ *        revision 3.1.2.1 15-Aug-2018  added: just minor feature in "memdump()" function
  */
 
 #include    "mbed.h"
@@ -62,7 +63,6 @@
 #endif
 
 void    memdump( char *p, int n );
-int     isprint( int c );
 
 IAP     iap;
 
@@ -167,20 +167,25 @@ int main()
 }
 
 
+#include    <ctype.h>
+
 void memdump( char *base, int n )
 {
     unsigned int    *p;
+    char            s[17]   = { '\x0' };
 
     printf( "  memdump from 0x%08X for %d bytes", (unsigned long)base, n );
 
     p   = (unsigned int *)((unsigned int)base & ~(unsigned int)0x3);
 
     for ( int i = 0; i < (n >> 2); i++, p++ ) {
-        if ( !(i % 4) )
-            printf( "\r\n  0x%08X :", (unsigned int)p );
+        if ( !(i % 4) ) {
+            printf( " : %s\r\n  0x%08X :", s, (unsigned int)p );
 
+            for ( int j = 0; j < 16; j++)
+                s[ j ]  = isgraph( (int)(*((char *)p + j)) ) ? (*((char *)p + j)) : ' ';
+        }
         printf( " 0x%08X", *p );
     }
-
-    printf( "\r\n" );
+    printf( " : %s\r\n", s );
 }
