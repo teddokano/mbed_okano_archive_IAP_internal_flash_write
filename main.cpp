@@ -45,6 +45,7 @@
  *        revision 3.1.1 16-Jan-2015  Target MCU name changed for better compatibility across the platforms
  *        revision 3.1.2 10-Mar-2015  merged with pull requests. reinvoke_isp() added and modified read_serial() to return a pointer.
  *        revision 3.1.2.1 15-Aug-2018  added: just minor feature in "memdump()" function
+ *        revision 3.1.3   16-Aug-2018  "write page" function demo for LPC81X/LPC82X
  */
 
 #include    "mbed.h"
@@ -63,6 +64,7 @@
 #endif
 
 void    memdump( char *p, int n );
+int     write_page( char *src, int target_page );
 
 IAP     iap;
 
@@ -140,9 +142,24 @@ int main()
 
     printf( "\r\nerase page test\r\n" );
     printf( "erase page result     = \"%s\"\r\n", r ? "FAILED" : "OK" );
-    printf( "showing memory dump to confirm 0x00003C40 to 0x00003C7F are erased (should be changed to 0xFF)" );
+    printf( "showing memory dump to confirm 0x00003C40 to 0x00003C7F are erased\r\n(should be changed to 0xFF)\r\n" );
 
     memdump( sector_start_adress[ TARGET_SECTOR ], MEM_SIZE );
+
+
+    char test_data[ 64 ];
+
+    for ( int i = 0; i < 64; i++ )
+        test_data[ i ]  = 0xAA;
+
+    r   = iap.write_page( test_data, 241 );   //  241 is page number for sector 7 with 64 byte offset
+
+    printf( "\r\nwrite page test\r\n" );
+    printf( "write page result     = \"%s\"\r\n", r ? "FAILED" : "OK" );
+    printf( "showing memory dump to confirm 0x00003C40 to 0x00003C7F are written\r\n(should be changed to 0xAA)\r\n" );
+
+    memdump( sector_start_adress[ TARGET_SECTOR ], MEM_SIZE );
+
 #endif
 
 
@@ -164,8 +181,8 @@ int main()
     memdump( mem2, MEM_SIZE );
 #endif
 
+    printf( "Done! (=== IAP: Flash memory writing test ===)\r\n\r\n" );
 }
-
 
 #include    <ctype.h>
 
